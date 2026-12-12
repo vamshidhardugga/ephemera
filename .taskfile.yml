@@ -1,0 +1,49 @@
+version: "3"
+
+silent: true
+
+env:
+  CGO_ENABLED: "0"
+
+tasks:
+  fmt:
+    cmds:
+      - go fmt ./...
+
+  vet:
+    deps: [fmt]
+    cmds:
+      - go vet ./...
+
+  test:
+    deps: [vet]
+    env:
+      CGO_ENABLED: "1"
+    cmds:
+      - go test -race -timeout 30s -v ./...
+
+  build:
+    deps: [test]
+    sources:
+      - "**/*.go"
+      - go.mod
+      - go.sum
+    generates:
+      - bin/ephemera
+    cmds:
+      - mkdir -p bin
+      - go build -trimpath -ldflags="-s -w" -o bin/ephemera ./cmd/ephemera
+
+  run:
+    deps: [vet]
+    cmds:
+      - cmd: go run ./cmd/ephemera
+        ignore_error: true
+
+  tidy:
+    cmds:
+      - go mod tidy
+
+  clean:
+    cmds:
+      - rm -rf bin

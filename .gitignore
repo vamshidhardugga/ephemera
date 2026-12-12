@@ -1,0 +1,17 @@
+# Build output
+bin/
+tmp/
+
+# Taskfile cache
+.task/
+
+# Environment variables
+.env*
+!.env.example
+
+# Keys and certificates
+*.pem
+*.key
+
+# OS files
+.DS_Store
